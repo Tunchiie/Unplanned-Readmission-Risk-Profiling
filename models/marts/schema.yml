@@ -1,0 +1,264 @@
+version: 2
+
+models:
+  - name: mart_readmission_risk
+    description: "Risk-adjusted readmission analysis with national benchmarking"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - facility_id
+              - measure_id
+              - start_date
+              - end_date
+    columns:
+      - name: facility_id
+        description: "Unique identifier for each hospital facility"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: facility_name
+        description: "Name of the hospital facility"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: state
+        description: "State where the hospital is located"
+        tests:
+          - not_null
+      
+      - name: measure_id
+        description: "CMS readmission measure identifier"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: readmission_score
+        description: "Risk-adjusted readmission score"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between -50 and 50"
+      
+      - name: risk_category
+        description: "Clinical risk tier classification"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Very Low Risk', 'Low Risk', 'Average Risk', 'High Risk', 'Very High Risk', 'Unknown Risk']
+      
+      - name: low_estimate
+        description: "Lower confidence interval"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= high_estimate"
+      
+      - name: high_estimate
+        description: "Upper confidence interval"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= low_estimate"
+      
+      - name: confidence_interval_width
+        description: "Width of the confidence interval"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      
+      - name: confidence_level
+        description: "Statistical confidence level assessment"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['High Confidence', 'Medium Confidence', 'Low Confidence']
+      
+      - name: national_comparison
+        description: "Performance vs national benchmark"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Better than National', 'Same as National', 'Worse than National', 'Unknown']
+      
+      - name: comparison_score
+        description: "Numeric comparison score (-1, 0, 1)"
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -1
+                max_value: 1
+              config:
+                where: "comparison_score is not null"
+      
+      - name: condition_category
+        description: "Clinical condition category"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Acute Myocardial Infarction', 'Heart Failure', 'Pneumonia', 
+                        'Hospital-Wide', 'COPD', 'Orthopedic', 'Other']
+      
+      - name: performance_rank_by_measure
+        description: "Rank within measure (1 = best performance)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 1"
+      
+      - name: total_hospitals_for_measure
+        description: "Total hospitals reporting this measure"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 1"
+      
+      - name: performance_percentile
+        description: "Performance percentile (0-100)"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 0 and 100"
+      
+      - name: total_eligible_patients
+        description: "Total eligible patients for the measure"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      
+      - name: patients_in_measure
+        description: "Number of patients included in measure"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+              config:
+                where: "patients_in_measure is not null"
+      
+      - name: patients_returned
+        description: "Number of patients who were readmitted"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and patients_returned <= patients_in_measure"
+              config:
+                where: "patients_returned is not null and patients_in_measure is not null"
+      
+      - name: actual_return_rate_pct
+        description: "Actual readmission rate percentage"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 0 and 100"
+              config:
+                where: "actual_return_rate_pct is not null"
+      
+      - name: start_date
+        description: "Measurement period start date"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= end_date"
+      
+      - name: end_date
+        description: "Measurement period end date"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= start_date"
+      
+      - name: measurement_period_days
+        description: "Length of measurement period in days"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      
+      - name: quality_flag
+        description: "Data quality and performance flags"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Missing Score', 'Low Volume', 'High Uncertainty', 
+                        'Bottom Decile', 'Top Decile', 'Standard']
+      
+      - name: high_risk_alert
+        description: "High-risk intervention alert flag"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['True', 'False']
+
+  - name: mart_hospital_performance
+    description: "Hospital performance metrics and quality indicators"
+    columns:
+      - name: facility_id
+        description: "Unique hospital facility identifier"
+        tests:
+          - not_null
+          - unique
+      
+      - name: facility_name
+        description: "Hospital facility name"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: overall_rating
+        description: "CMS overall star rating"
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+                inclusive: true
+              config:
+                where: "overall_rating is not null"
+
+  - name: mart_geographic_analysis
+    description: "Geographic analysis of readmission patterns"
+    columns:
+      - name: state
+        description: "State abbreviation"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: avg_readmission_score
+        description: "Average readmission score for the geographic area"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between -50 and 50"
+              config:
+                where: "avg_readmission_score is not null"
+
+  - name: mart_quality_measures
+    description: "Quality measures analysis across hospitals"
+    columns:
+      - name: facility_id
+        description: "Hospital facility identifier"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string

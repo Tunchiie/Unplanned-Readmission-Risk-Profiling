@@ -1,0 +1,214 @@
+version: 2
+
+models:
+  - name: stg_unplanned_visits
+    description: "Staged unplanned readmission visits data with data quality controls"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - facility_id
+              - measure_id  
+              - start_date
+              - end_date
+    columns:
+      - name: facility_id
+        description: "Unique identifier for each hospital facility"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: facility_name
+        description: "Name of the hospital facility"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: state
+        description: "State where the hospital is located"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 
+                        'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
+                        'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
+                        'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
+                        'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+                        'DC', 'PR', 'VI', 'AS', 'GU', 'MP']
+              config:
+                severity: warn  # Make this a warning instead of error
+      
+      - name: zip_code
+        description: "ZIP code of the hospital location"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: measure_id
+        description: "Identifier for the specific readmission measure"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: measure_name
+        description: "Name of the readmission measure being tracked"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: compare_to_national
+        description: "How the hospital compares to national averages"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Better than the national rate', 'No different than the national rate', 
+                        'Worse than the national rate', 'Number of cases is too small to reliably tell how well the hospital is performing',
+                        'Fewer readmissions than the national rate', 'About the same as the national rate',
+                        'More readmissions than the national rate']
+              config:
+                severity: warn
+                quote: false
+      
+      - name: denominator
+        description: "Total number of cases for the measure"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      
+      - name: score
+        description: "Hospital's risk-adjusted score for the measure"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between -50 and 50"
+      
+      - name: low_estimate
+        description: "Lower confidence interval estimate"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= high_estimate"
+      
+      - name: high_estimate
+        description: "Higher confidence interval estimate"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= low_estimate"
+      
+      - name: patient_num
+        description: "Number of patients in the measure"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+              config:
+                where: "patient_num is not null"
+      
+      - name: patient_return_num
+        description: "Number of patients who returned"
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0 and patient_return_num <= patient_num"
+              config:
+                where: "patient_return_num is not null and patient_num is not null"
+      
+      - name: start_date
+        description: "Start date of the measurement period"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= '2010-01-01'"
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= end_date"
+      
+      - name: end_date
+        description: "End date of the measurement period"
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= start_date"
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= current_date()"
+
+  - name: stg_hospital_info
+    description: "Staged hospital general information and quality metrics"
+    columns:
+      - name: facility_id
+        description: "Unique identifier for each hospital facility"
+        tests:
+          - not_null
+          - unique
+          - dbt_utils.not_empty_string
+      
+      - name: facility_name
+        description: "Name of the hospital facility"
+        tests:
+          - not_null
+          - dbt_utils.not_empty_string
+      
+      - name: state
+        description: "State where the hospital is located"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 
+                        'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
+                        'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
+                        'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
+                        'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+                        'DC', 'PR', 'VI', 'AS', 'GU', 'MP']
+              config:
+                severity: warn  # Make this a warning instead of error
+      
+      - name: hospital_type
+        description: "Type of hospital"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Acute Care Hospitals', 'Critical Access Hospitals', 
+                        'Children Hospitals', 'Psychiatric Hospitals']
+      
+      - name: hospital_ownership
+        description: "Ownership type of the hospital"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Government', 'For-Profit', 'Non-Profit', 'Physician Owned']
+              config:
+                where: "hospital_ownership is not null"
+      
+      - name: emergency_services
+        description: "Whether the hospital provides emergency services"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['True', 'False']
+              config:
+                where: "emergency_services is not null"
+      
+      - name: overall_rating
+        description: "Overall CMS star rating of the hospital"
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+                inclusive: true
+              config:
+                where: "overall_rating is not null"

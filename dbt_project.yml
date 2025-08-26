@@ -1,0 +1,74 @@
+name : 'unplanned_readmission_risk_profiling'
+
+version : '1.0.0'
+config-version: 2
+
+profile : 'unplanned_readmission_risk_profiling'
+
+model-paths:
+  - models/
+analysis-paths:
+  - analysis/
+test-paths:
+  - tests/
+seed-paths:
+  - seeds/
+macro-paths:
+  - macros/
+snapshot-paths:
+  - snapshots/
+
+clean-targets:
+  - target/
+  - dbt_packages/
+
+tests:
+  unplanned_readmission_risk_profiling:
+    +store_failures: true
+    +severity: warn
+
+models :
+  unplanned_readmission_risk_profiling:
+    staging:
+      +tags: ['staging']
+      +description: 'Staging model for unplanned readmission risk profiling'
+      +docs: 
+        node_color: 'lightblue'
+      schema: stg
+      +tests:
+        +store_failures: true
+        +severity: warn
+    intermediate:
+      +tags: ['intermediate']
+      +description: 'Intermediate model for unplanned readmission risk profiling'
+      +docs: 
+        node_color: 'orange'
+      schema: int
+      +tests:
+        +store_failures: true
+        +severity: warn
+    marts:
+      +tags: ['marts']
+      +description: 'Mart model for unplanned readmission risk profiling'
+      +docs: 
+        node_color: 'green'
+      schema: marts
+      +tests:
+        +store_failures: true
+        +severity: warn
+    warehouse:
+      +tags: ['warehouse']
+      +description: 'Warehouse model for unplanned readmission risk profiling'
+      +docs: 
+        node_color: 'purple'
+      schema: warehouse
+      +tests:
+        +store_failures: true
+        +severity: warn
+
+vars:
+  test_severity: 'warn'
+  max_missing_rate: 0.05  # 5% threshold for data quality
+  min_record_count: 10    # Minimum sample size for statistical tests
+  min_date: '2010-01-01'
+  max_date: '2025-12-31'

@@ -1,0 +1,177 @@
+version: 2
+
+sources:
+  - name: unplanned_visits
+    database: unplanned-readmission-risk
+    schema: raw
+
+    tables:
+      - name: unplanned_visits
+        description: Hospital readmission data with patient return metrics
+        external:
+          location: gs://unplanned-readmission-risk/raw/unplanned_visits
+          options:
+            format: Parquet
+            skip_leading_rows: 0
+        columns:
+          - name: facilityId
+            description: Unique identifier for each hospital facility
+            data_type: STRING
+          - name: facilityName
+            description: Name of the hospital facility
+            data_type: STRING
+          - name: address
+            description: Physical address of the hospital
+            data_type: STRING
+          - name: cityTown
+            description: City or town where the hospital is located
+            data_type: STRING
+          - name: state
+            description: State where the hospital is located
+            data_type: STRING
+          - name: zipCode
+            description: ZIP code of the hospital location
+            data_type: STRING
+          - name: CountyParish
+            description: County or parish where the hospital is located
+            data_type: STRING
+          - name: phoneNumber
+            description: Contact phone number for the hospital
+            data_type: STRING
+          - name: measureId
+            description: Identifier for the specific readmission measure
+            data_type: STRING
+          - name: measureName
+            description: Name of the readmission measure being tracked
+            data_type: STRING
+          - name: compareToNational
+            description: How the hospital compares to national averages
+            data_type: STRING
+          - name: denominator
+            description: Total number of cases for the measure
+            data_type: INTEGER
+          - name: score
+            description: Hospital's score for the measure
+            data_type: FLOAT
+          - name: lowEstimate
+            description: Lower confidence interval estimate
+            data_type: FLOAT
+          - name: highEstimate
+            description: Higher confidence interval estimate
+            data_type: FLOAT
+          - name: patientNum
+            description: Number of patients in the measure
+            data_type: STRING
+          - name: patientReturnNum
+            description: Number of patients who returned
+            data_type: STRING
+          - name: footnote
+            description: Additional notes about the measure
+            data_type: STRING
+          - name: startDate
+            description: Start date of the measurement period
+            data_type: DATE
+          - name: endDate
+            description: End date of the measurement period
+            data_type: DATE
+
+  - name: hospital_info
+    database: unplanned-readmission-risk
+    schema: raw
+
+    tables:
+      - name: hospital_info
+        description: General hospital information and quality metrics
+        external:
+          location: gs://unplanned-readmission-risk/raw/hospital_info
+          options:
+            format: Parquet
+            skip_leading_rows: 0
+        columns:
+          - name: facilityId
+            description: Unique identifier for each hospital facility
+            data_type: STRING
+          - name: facilityName
+            description: Name of the hospital facility
+            data_type: STRING
+          - name: address
+            description: Physical address of the hospital
+            data_type: STRING
+          - name: cityTown
+            description: City or town where the hospital is located
+            data_type: STRING
+          - name: state
+            description: State where the hospital is located
+            data_type: STRING
+          - name: zipCode
+            description: ZIP code of the hospital location
+            data_type: STRING
+          - name: countyParish
+            description: County or parish where the hospital is located
+            data_type: STRING
+          - name: phoneNumber
+            description: Contact phone number for the hospital
+            data_type: STRING
+          - name: hospitalType
+            description: Type of hospital (e.g., Acute Care Hospitals)
+            data_type: STRING
+          - name: hospitalOwnership
+            description: Ownership type of the hospital
+            data_type: STRING
+          - name: emergencyServices
+            description: Whether the hospital provides emergency services
+            data_type: STRING
+          - name: birthdayFriendly
+            description: Whether the hospital is birthday-friendly
+            data_type: STRING
+          - name: overallRating
+            description: Overall rating of the hospital
+            data_type: INTEGER
+          - name: overallRatingfootnote
+            description: Footnote for the overall rating
+            data_type: STRING
+          - name: MORTGroupMeasureCount
+            description: Count of mortality measures
+            data_type: INTEGER
+          - name: numFacilityMORTMeasures
+            description: Number of mortality measures for the facility
+            data_type: INTEGER
+          - name: numFacilityMORTMeasuresBetter
+            description: Number of mortality measures better than average
+            data_type: INTEGER
+          - name: numFacilityMORTMeasuresNoDiff
+            description: Number of mortality measures with no difference
+            data_type: INTEGER
+          - name: numFacilityMORTMeasuresWorse
+            description: Number of mortality measures worse than average
+            data_type: INTEGER
+          - name: SafetyGroupMeasureCount
+            description: Count of safety measures
+            data_type: INTEGER
+          - name: numFacilitySafetyMeasures
+            description: Number of safety measures for the facility
+            data_type: INTEGER
+          - name: numFacilitySafetyMeasuresBetter
+            description: Number of safety measures better than average
+            data_type: INTEGER
+          - name: numFacilitySafetyMeasuresNoDiff
+            description: Number of safety measures with no difference
+            data_type: INTEGER
+          - name: numFacilitySafetyMeasuresWorse
+            description: Number of safety measures worse than average
+            data_type: INTEGER
+          - name: READM_Group_Measure_Count
+            description: Count of readmission measures (with spaces)
+            data_type: STRING
+          - name: READMGroupMeasureCount
+            description: Count of readmission measures
+            data_type: INTEGER
+          - name: numFacilityREADMMeasuresBetter
+            description: Number of readmission measures better than average
+            data_type: INTEGER
+          - name: numFacilityREADMMeasuresNoDiff
+            description: Number of readmission measures with no difference
+            data_type: INTEGER
+          - name: numFacilityREADMMeasuresWorse
+            description: Number of readmission measures worse than average
+            data_type: INTEGER

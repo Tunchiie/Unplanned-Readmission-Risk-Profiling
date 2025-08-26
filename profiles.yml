@@ -1,0 +1,12 @@
+unplanned_readmission_risk_profiling:
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: unplanned-readmission-risk
+      dataset: urr
+      keyfile: ./gcs/gcs_creds.json
+      threads: 4
+      timeout_seconds: 300
+      location: us-east1
+  target: dev

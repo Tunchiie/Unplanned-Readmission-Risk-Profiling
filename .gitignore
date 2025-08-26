@@ -1,0 +1,10 @@
+business_intelligence/*
+.venv/*
+dbt_packages/*
+logs/*
+.vscode/*
+gcs/*
+target/*
+__pycache__/
+*/__pycache__/
+**/__pycache__/
